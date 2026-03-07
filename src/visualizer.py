@@ -14,10 +14,10 @@ class OrbitVisualizer:
 
     def __init__(self, figsize=(12, 8)):
         self.figsize = figsize
-        plt.style.use('seaborn-v0_8-darkgrid')
+        plt.style.use('seaborn-v0_8-whitegrid')
 
     def plot_orbit_3d(self, sp3_data: SP3File, prns: Optional[list] = None,
-                      show_earth: bool = True, save_path: Optional[str] = None):
+                      show_earth: bool = False, save_path: Optional[str] = None):
         """
         绘制 3D 轨道
 
@@ -27,7 +27,7 @@ class OrbitVisualizer:
             show_earth: 是否显示地球
             save_path: 保存图片路径，None 则不保存
         """
-        fig = plt.figure(figsize=self.figsize)
+        fig = plt.figure(figsize=(12, 10))
         ax = fig.add_subplot(111, projection='3d')
 
         # 绘制地球
@@ -37,49 +37,64 @@ class OrbitVisualizer:
         # 过滤卫星
         sats_to_plot = prns if prns else list(sp3_data.sats.keys())
 
-        # 为每个卫星系统分配颜色
-        color_map = {
-            'G': 'blue',      # GPS
-            'R': 'red',       # GLONASS
-            'C': 'orange',    # BeiDou
-            'E': 'green',     # Galileo
-            'J': 'purple'     # QZSS
-        }
+        # 科研风格：为每颗卫星分配不同颜色
+        import matplotlib.cm as cm
+        cmap = cm.get_cmap('tab20') if len(sats_to_plot) > 10 else cm.get_cmap('tab10')
+        colors = [cmap(i / len(sats_to_plot)) for i in range(len(sats_to_plot))]
 
         # 绘制轨道
-        for prn in sats_to_plot:
+        for idx, prn in enumerate(sats_to_plot):
             if prn not in sp3_data.sats:
                 continue
 
             sat = sp3_data.sats[prn]
-            system_prefix = prn[0]
-            color = color_map.get(system_prefix, 'gray')
+            color = colors[idx % len(colors)]
 
-            ax.plot(sat.x, sat.y, sat.z, color=color, alpha=0.6,
-                    linewidth=1, label=f'{prn}')
+            # 绘制轨道线
+            ax.plot(sat.x, sat.y, sat.z, color=color, alpha=0.8,
+                    linewidth=1.2, label=f'{prn}')
 
-            # 标记起点和终点
-            ax.scatter([sat.x[0]], [sat.y[0]], [sat.z[0]],
-                      color=color, marker='o', s=50, alpha=0.8)
-            ax.scatter([sat.x[-1]], [sat.y[-1]], [sat.z[-1]],
-                      color=color, marker='s', s=50, alpha=0.8)
+        # 设置坐标轴标签和标题
+        ax.set_xlabel('X (km)', fontsize=12, fontweight='bold')
+        ax.set_ylabel('Y (km)', fontsize=12, fontweight='bold')
+        ax.set_zlabel('Z (km)', fontsize=12, fontweight='bold')
+        ax.set_title(f'GNSS Satellite Orbits (SP3)\n{sp3_data.start_time} ~ {sp3_data.end_time}',
+                    fontsize=14, fontweight='bold', pad=15)
 
-        ax.set_xlabel('X (km)')
-        ax.set_ylabel('Y (km)')
-        ax.set_zlabel('Z (km)')
-        ax.set_title(f'GNSS Satellite Orbit (SP3)\n{sp3_data.start_time} ~ {sp3_data.end_time}')
+        # 设置坐标轴
+        ax.tick_params(axis='x', labelsize=10)
+        ax.tick_params(axis='y', labelsize=10)
+        ax.tick_params(axis='z', labelsize=10)
 
-        # 简化图例（避免卫星太多时图例过长）
+        # 设置网格
+        ax.grid(True, alpha=0.3, linestyle='--')
+
+        # 设置 1:1:1 的轴比例
+        # 找出所有坐标的最大范围
+        all_coords = []
+        for prn in sats_to_plot:
+            if prn in sp3_data.sats:
+                all_coords.extend(sp3_data.sats[prn].x)
+                all_coords.extend(sp3_data.sats[prn].y)
+                all_coords.extend(sp3_data.sats[prn].z)
+
+        if all_coords:
+            max_range = max(max(all_coords), -min(all_coords))
+            limit = max_range * 1.05  # 留 5% 边距
+            ax.set_xlim(-limit, limit)
+            ax.set_ylim(-limit, limit)
+            ax.set_zlim(-limit, limit)
+
+        # 设置视角
+        ax.view_init(elev=20, azim=45)
+
+        # 图例
         if len(sats_to_plot) <= 20:
-            ax.legend(loc='upper right', fontsize=8)
+            ax.legend(loc='upper right', fontsize=8, ncol=2, framealpha=0.9)
         else:
-            # 按系统分组显示
-            legend_elements = []
-            for system, color in color_map.items():
-                if any(prn.startswith(system) for prn in sats_to_plot):
-                    legend_elements.append(plt.Line2D([0], [0], color=color,
-                                                       label=f'{system}'))
-            ax.legend(handles=legend_elements, loc='upper right')
+            # 图例在外部
+            ax.legend(loc='center left', bbox_to_anchor=(1.05, 0.5),
+                    fontsize=7, ncol=1, framealpha=0.9)
 
         plt.tight_layout()
 
@@ -104,37 +119,34 @@ class OrbitVisualizer:
 
         sats_to_plot = prns if prns else list(sp3_data.sats.keys())
 
-        color_map = {
-            'G': 'blue', 'R': 'red', 'C': 'orange', 'E': 'green', 'J': 'purple'
-        }
+        # 为每颗卫星分配不同颜色
+        import matplotlib.cm as cm
+        cmap = cm.get_cmap('tab20') if len(sats_to_plot) > 10 else cm.get_cmap('tab10')
+        colors = [cmap(i / len(sats_to_plot)) for i in range(len(sats_to_plot))]
 
-        for prn in sats_to_plot:
+        for idx, prn in enumerate(sats_to_plot):
             if prn not in sp3_data.sats:
                 continue
 
             sat = sp3_data.sats[prn]
-            system_prefix = prn[0]
-            color = color_map.get(system_prefix, 'gray')
+            color = colors[idx % len(colors)]
 
             # 转换 ECEF 到经纬度
             lon, lat = self._ecef_to_geodetic(sat.x, sat.y, sat.z)
 
-            ax.plot(lon, lat, color=color, alpha=0.6, linewidth=1, label=f'{prn}')
+            ax.plot(lon, lat, color=color, alpha=0.7, linewidth=1.2, label=f'{prn}')
 
-        ax.set_xlabel('Longitude (deg)')
-        ax.set_ylabel('Latitude (deg)')
-        ax.set_title(f'GNSS Satellite Ground Track\n{sp3_data.start_time} ~ {sp3_data.end_time}')
-        ax.grid(True, alpha=0.3)
+        ax.set_xlabel('Longitude (deg)', fontsize=11, fontweight='bold')
+        ax.set_ylabel('Latitude (deg)', fontsize=11, fontweight='bold')
+        ax.set_title(f'GNSS Satellite Ground Track\n{sp3_data.start_time} ~ {sp3_data.end_time}',
+                    fontsize=13, fontweight='bold')
+        ax.grid(True, alpha=0.3, linestyle='--')
 
         if len(sats_to_plot) <= 10:
-            ax.legend(loc='upper right', fontsize=8)
+            ax.legend(loc='upper right', fontsize=9, ncol=2, framealpha=0.9)
         else:
-            legend_elements = []
-            for system, color in color_map.items():
-                if any(prn.startswith(system) for prn in sats_to_plot):
-                    legend_elements.append(plt.Line2D([0], [0], color=color,
-                                                       label=f'{system}'))
-            ax.legend(handles=legend_elements, loc='upper right')
+            ax.legend(loc='center left', bbox_to_anchor=(1.05, 0.5),
+                    fontsize=8, ncol=1, framealpha=0.9)
 
         plt.tight_layout()
 
@@ -159,38 +171,35 @@ class OrbitVisualizer:
 
         sats_to_plot = prns if prns else list(sp3_data.sats.keys())
 
-        color_map = {
-            'G': 'blue', 'R': 'red', 'C': 'orange', 'E': 'green', 'J': 'purple'
-        }
+        # 为每颗卫星分配不同颜色
+        import matplotlib.cm as cm
+        cmap = cm.get_cmap('tab20') if len(sats_to_plot) > 10 else cm.get_cmap('tab10')
+        colors = [cmap(i / len(sats_to_plot)) for i in range(len(sats_to_plot))]
 
-        for prn in sats_to_plot:
+        for idx, prn in enumerate(sats_to_plot):
             if prn not in sp3_data.sats:
                 continue
 
             sat = sp3_data.sats[prn]
-            system_prefix = prn[0]
-            color = color_map.get(system_prefix, 'gray')
+            color = colors[idx % len(colors)]
 
             # 为每颗卫星生成自己的时间序列
             time_hours = np.arange(len(sat.x)) * sp3_data.interval / 3600
 
             ax.plot(time_hours, sat.clock * 1e6, color=color,
-                   alpha=0.6, linewidth=1, label=f'{prn}')
+                   alpha=0.8, linewidth=1.2, label=f'{prn}')
 
-        ax.set_xlabel('Time (hours)')
-        ax.set_ylabel('Clock Offset (μs)')
-        ax.set_title(f'GNSS Satellite Clock Offset\n{sp3_data.start_time} ~ {sp3_data.end_time}')
-        ax.grid(True, alpha=0.3)
+        ax.set_xlabel('Time (hours)', fontsize=11, fontweight='bold')
+        ax.set_ylabel('Clock Offset (μs)', fontsize=11, fontweight='bold')
+        ax.set_title(f'GNSS Satellite Clock Offset\n{sp3_data.start_time} ~ {sp3_data.end_time}',
+                    fontsize=13, fontweight='bold')
+        ax.grid(True, alpha=0.3, linestyle='--')
 
         if len(sats_to_plot) <= 10:
-            ax.legend(loc='upper right', fontsize=8)
+            ax.legend(loc='upper right', fontsize=9, ncol=2, framealpha=0.9)
         else:
-            legend_elements = []
-            for system, color in color_map.items():
-                if any(prn.startswith(system) for prn in sats_to_plot):
-                    legend_elements.append(plt.Line2D([0], [0], color=color,
-                                                       label=f'{system}'))
-            ax.legend(handles=legend_elements, loc='upper right')
+            ax.legend(loc='center left', bbox_to_anchor=(1.05, 0.5),
+                    fontsize=8, ncol=1, framealpha=0.9)
 
         plt.tight_layout()
 
@@ -246,16 +255,16 @@ class OrbitVisualizer:
     def print_summary(self, sp3_data: SP3File):
         """打印 SP3 文件摘要信息"""
         print("\n" + "="*50)
-        print("SP3 文件摘要")
+        print("SP3 File Summary")
         print("="*50)
-        print(f"版本:           SP3-{sp3_data.version}")
-        print(f"起始时间:       {sp3_data.start_time}")
-        print(f"结束时间:       {sp3_data.end_time}")
-        print(f"采样间隔:       {sp3_data.interval} 秒")
-        print(f"历元总数:       {sp3_data.epoch_count}")
-        print(f"卫星总数:       {sp3_data.sat_count}")
-        print(f"坐标系:         {sp3_data.coord_system}")
-        print(f"数据类型:       {sp3_data.data_type}")
+        print(f"Version:           SP3-{sp3_data.version}")
+        print(f"Start Time:        {sp3_data.start_time}")
+        print(f"End Time:          {sp3_data.end_time}")
+        print(f"Interval:          {sp3_data.interval} seconds")
+        print(f"Total Epochs:      {sp3_data.epoch_count}")
+        print(f"Total Satellites:  {sp3_data.sat_count}")
+        print(f"Coord System:      {sp3_data.coord_system}")
+        print(f"Data Type:         {sp3_data.data_type}")
 
         # 按系统统计卫星数量
         systems = {}
@@ -263,9 +272,9 @@ class OrbitVisualizer:
             system = self._get_system_name(prn)
             systems[system] = systems.get(system, 0) + 1
 
-        print("\n卫星系统分布:")
+        print("\nSatellite Systems:")
         for system, count in systems.items():
-            print(f"  {system:12s}: {count} 颗")
+            print(f"  {system:12s}: {count} satellites")
         print("="*50 + "\n")
 
     def _get_system_name(self, prn: str) -> str:
