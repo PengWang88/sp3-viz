@@ -1,3 +1,4 @@
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -9,6 +10,32 @@ dist/
 .venv/
 venv/
 ENV/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data files (keep examples)
 data/*.sp3
+data/*.SP3
 data/*.sp3.*
+!data/example.sp3
+
+# Generated plots (keep examples)
+*.png
+!example*.png
+
+# Logs
 *.log

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plot all GPS satellites"""
+"""Plot ground track for single satellite"""
 
 import sys
 sys.path.insert(0, 'src')
@@ -18,17 +18,11 @@ sp3_data = parser.parse(sp3_file)
 
 viz = OrbitVisualizer()
 
-# Get all GPS satellites (G01-G32)
-gps_prns = [f'G{str(i).zfill(2)}' for i in range(1, 33)]
-
-print(f"Plotting {len(gps_prns)} GPS satellites...")
-
-# Plot all GPS satellites 3D orbits
-viz.plot_orbit_3d(
+# Plot only G01 satellite ground track
+viz.plot_ground_track(
     sp3_data,
-    prns=gps_prns,
-    show_earth=True,
-    save_path='data/all_gps_orbits.png'
+    prns=['G01'],
+    save_path='data/single_satellite_ground_track.png'
 )
 
-print("\nDone! Image saved: data/all_gps_orbits.png")
+print("\nDone! Image saved: data/single_satellite_ground_track.png")

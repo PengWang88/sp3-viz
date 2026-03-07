@@ -134,13 +134,17 @@ class OrbitVisualizer:
             # 转换 ECEF 到经纬度
             lon, lat = self._ecef_to_geodetic(sat.x, sat.y, sat.z)
 
-            ax.plot(lon, lat, color=color, alpha=0.7, linewidth=1.2, label=f'{prn}')
+            ax.scatter(lon, lat, color=color, alpha=0.6, s=10, label=f'{prn}')
 
         ax.set_xlabel('Longitude (deg)', fontsize=11, fontweight='bold')
         ax.set_ylabel('Latitude (deg)', fontsize=11, fontweight='bold')
         ax.set_title(f'GNSS Satellite Ground Track\n{sp3_data.start_time} ~ {sp3_data.end_time}',
                     fontsize=13, fontweight='bold')
         ax.grid(True, alpha=0.3, linestyle='--')
+        
+        # 设置经度范围为 -180 到 180
+        ax.set_xlim(-180, 180)
+        ax.set_ylim(-90, 90)
 
         if len(sats_to_plot) <= 10:
             ax.legend(loc='upper right', fontsize=9, ncol=2, framealpha=0.9)
@@ -183,10 +187,17 @@ class OrbitVisualizer:
             sat = sp3_data.sats[prn]
             color = colors[idx % len(colors)]
 
+            # 过滤无效的钟差值（999999.999999 表示缺失）
+            valid_mask = sat.clock < 999900  # 过滤缺失值
+            if not np.any(valid_mask):
+                continue
+
             # 为每颗卫星生成自己的时间序列
             time_hours = np.arange(len(sat.x)) * sp3_data.interval / 3600
+            time_hours = time_hours[valid_mask]
+            clock_valid = sat.clock[valid_mask]
 
-            ax.plot(time_hours, sat.clock * 1e6, color=color,
+            ax.plot(time_hours, clock_valid, color=color,
                    alpha=0.8, linewidth=1.2, label=f'{prn}')
 
         ax.set_xlabel('Time (hours)', fontsize=11, fontweight='bold')
@@ -225,7 +236,7 @@ class OrbitVisualizer:
 
     def _ecef_to_geodetic(self, x: np.ndarray, y: np.ndarray, z: np.ndarray):
         """
-        ECEF 坐标转换为大地坐标
+        ECEF 坐标转换为大地坐标 (WGS84)
 
         Args:
             x, y, z: ECEF 坐标 (km)
@@ -235,20 +246,25 @@ class OrbitVisualizer:
         """
         # WGS84 椭球参数
         a = 6378.137  # 长半轴 (km)
-        e2 = 0.00669437999014  # 偏心率平方
-
-        p = np.sqrt(x**2 + y**2)
-        theta = np.arctan2(z * a, p * np.sqrt(1 - e2))
+        f = 1 / 298.257223563  # 扁率
+        e2 = 2*f - f**2  # 第一偏心率平方
 
         # 经度
         lon = np.arctan2(y, x)
 
-        # 纬度
-        sin_theta = np.sin(theta)
-        cos_theta = np.cos(theta)
-        num = z + (a**2 * e2 * sin_theta**3) / np.sqrt(1 - e2 * sin_theta**2)
-        den = p - a**2 * e2 * cos_theta**3
-        lat = np.arctan2(num, den)
+        # 纬度（迭代法）
+        p = np.sqrt(x**2 + y**2)
+
+        # 初始估计
+        lat = np.arctan2(z, p * (1 - f))
+
+        # 迭代改进
+        for _ in range(5):
+            N = a / np.sqrt(1 - e2 * np.sin(lat)**2)
+            lat_new = np.arctan2(z + e2 * N * np.sin(lat), p)
+            if np.all(np.abs(lat_new - lat) < 1e-10):
+                break
+            lat = lat_new
 
         return np.degrees(lon), np.degrees(lat)
 
