@@ -11,6 +11,38 @@ SP3 (Standard Product 3) Precise Ephemeris File Parser and Visualizer
 - **Clock Offset Analysis**: Visualize satellite clock bias over time
 - **Coordinate Transformations**: Convert between ITRS (Earth-fixed) and GCRS (inertial)
 
+## Examples
+
+### Example 1: GPS 3D Orbits (ITRS)
+
+![GPS 3D Orbits ITRS](examples/img_gps_3d_itrs.png)
+
+Shows 5 GPS satellites (G01-G05) in Earth-Centered, Earth-Fixed (ITRS) coordinates. Each satellite has a unique color, and the orbits follow the constellation's characteristic ~55° inclination.
+
+### Example 2: BeiDou Mixed Constellation
+
+![BeiDou 3D Orbits ITRS](examples/img_beidou_3d_itrs.png)
+
+Demonstrates BeiDou's mixed constellation: GEO satellites (C01-C05), IGSO satellites (C06-C10), and MEO satellites (C11+). The "figure-8" pattern of IGSO satellites is clearly visible.
+
+### Example 3: Ground Tracks
+
+![Ground Track](examples/img_ground_track.png)
+
+Ground track scatter plot showing satellite position over longitude/latitude. Each point represents a 5-minute epoch, revealing the satellite's coverage pattern.
+
+### Example 4: Clock Offsets
+
+![Clock Offset](examples/img_clock_offset.png)
+
+Clock bias comparison across different GNSS systems (GPS, GLONASS, Galileo, BeiDou). Each satellite has unique clock characteristics, showing typical atomic clock drift over 72 hours.
+
+### Example 5: GPS Orbits in GCRS (Inertial)
+
+![GPS Orbits GCRS](examples/img_gps_gcrs.png)
+
+Same GPS satellites plotted in Geocentric Celestial Reference System (GCRS), which is fixed in space. In this inertial frame, satellite orbits appear more regular, and Earth's rotation is visible.
+
 ## Installation
 
 ### Requirements

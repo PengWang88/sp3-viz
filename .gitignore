@@ -33,8 +33,9 @@ data/*.SP3
 data/*.sp3.*
 !data/example.sp3
 
-# Generated plots (keep examples)
+# Generated plots (keep example images)
 *.png
+!examples/img_*.png
 !example*.png
 
 # Logs
