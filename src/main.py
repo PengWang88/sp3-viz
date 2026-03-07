@@ -6,6 +6,10 @@ SP3-Viz 主程序
 import argparse
 import sys
 from pathlib import Path
+import matplotlib
+
+# 设置非交互式后端
+matplotlib.use('Agg')
 
 from sp3_parser import SP3Parser
 from visualizer import OrbitVisualizer
@@ -33,7 +37,7 @@ def main():
     parser.add_argument('--prns', '-p', nargs='+', help='指定卫星 PRN (如 G01 R02)')
     parser.add_argument('--system', '-s', choices=['GPS', 'GLONASS', 'BeiDou', 'Galileo', 'QZSS'],
                        help='按卫星系统过滤')
-    parser.add_argument('--output', '-o', help='输出图片路径')
+    parser.add_argument('--output', '-o', help='输出图片路径（默认保存到 data/目录）')
     parser.add_argument('--no-earth', action='store_true', help='不显示地球')
     parser.add_argument('--summary', action='store_true', help='只显示文件摘要')
 
@@ -72,26 +76,29 @@ def main():
     # 可视化
     if args.type in ['orbit', 'all']:
         print("\n绘制 3D 轨道...")
+        save_path = args.output if args.output else f"data/orbit_{Path(args.file).stem}.png"
+        if args.type == 'all':
+            save_path = f"data/orbit_{Path(args.file).stem}.png"
         visualizer.plot_orbit_3d(
             sp3_data,
             prns=prns,
             show_earth=not args.no_earth,
-            save_path=args.output if args.type == 'orbit' else None
+            save_path=save_path
         )
 
     if args.type in ['track', 'all']:
         print("\n绘制地面轨迹...")
-        output_path = args.output if args.type == 'track' else None
-        if output_path and args.type == 'all':
-            output_path = None  # all 模式下不保存中间图
-        visualizer.plot_ground_track(sp3_data, prns=prns, save_path=output_path)
+        save_path = args.output if args.output else f"data/track_{Path(args.file).stem}.png"
+        if args.type == 'all':
+            save_path = f"data/track_{Path(args.file).stem}.png"
+        visualizer.plot_ground_track(sp3_data, prns=prns, save_path=save_path)
 
     if args.type in ['clock', 'all']:
         print("\n绘制钟差曲线...")
-        output_path = args.output if args.type == 'clock' else None
-        if output_path and args.type == 'all':
-            output_path = None
-        visualizer.plot_clock_offset(sp3_data, prns=prns, save_path=output_path)
+        save_path = args.output if args.output else f"data/clock_{Path(args.file).stem}.png"
+        if args.type == 'all':
+            save_path = f"data/clock_{Path(args.file).stem}.png"
+        visualizer.plot_clock_offset(sp3_data, prns=prns, save_path=save_path)
 
     print("\n完成!")
 

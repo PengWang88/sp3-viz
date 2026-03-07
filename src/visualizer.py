@@ -6,7 +6,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
 from typing import Dict, Optional
-from .sp3_parser import SP3File, SatellitePosition
+from sp3_parser import SP3File, SatellitePosition
 
 
 class OrbitVisualizer:
@@ -67,7 +67,7 @@ class OrbitVisualizer:
         ax.set_xlabel('X (km)')
         ax.set_ylabel('Y (km)')
         ax.set_zlabel('Z (km)')
-        ax.set_title(f'GNSS 卫星轨道 (SP3)\n{sp3_data.start_time} ~ {sp3_data.end_time}')
+        ax.set_title(f'GNSS Satellite Orbit (SP3)\n{sp3_data.start_time} ~ {sp3_data.end_time}')
 
         # 简化图例（避免卫星太多时图例过长）
         if len(sats_to_plot) <= 20:
@@ -85,9 +85,9 @@ class OrbitVisualizer:
 
         if save_path:
             plt.savefig(save_path, dpi=300, bbox_inches='tight')
-            print(f"图片已保存: {save_path}")
+            print(f"✅ Image saved: {save_path}")
 
-        plt.show()
+        plt.close()
 
     def plot_ground_track(self, sp3_data: SP3File, prns: Optional[list] = None,
                          save_path: Optional[str] = None):
@@ -121,9 +121,9 @@ class OrbitVisualizer:
 
             ax.plot(lon, lat, color=color, alpha=0.6, linewidth=1, label=f'{prn}')
 
-        ax.set_xlabel('经度 (°)')
-        ax.set_ylabel('纬度 (°)')
-        ax.set_title(f'GNSS 卫星地面轨迹\n{sp3_data.start_time} ~ {sp3_data.end_time}')
+        ax.set_xlabel('Longitude (deg)')
+        ax.set_ylabel('Latitude (deg)')
+        ax.set_title(f'GNSS Satellite Ground Track\n{sp3_data.start_time} ~ {sp3_data.end_time}')
         ax.grid(True, alpha=0.3)
 
         if len(sats_to_plot) <= 10:
@@ -140,9 +140,9 @@ class OrbitVisualizer:
 
         if save_path:
             plt.savefig(save_path, dpi=300, bbox_inches='tight')
-            print(f"图片已保存: {save_path}")
+            print(f"✅ Image saved: {save_path}")
 
-        plt.show()
+        plt.close()
 
     def plot_clock_offset(self, sp3_data: SP3File, prns: Optional[list] = None,
                          save_path: Optional[str] = None):
@@ -163,9 +163,6 @@ class OrbitVisualizer:
             'G': 'blue', 'R': 'red', 'C': 'orange', 'E': 'green', 'J': 'purple'
         }
 
-        # 生成时间序列
-        time_hours = np.arange(sp3_data.epoch_count) * sp3_data.interval / 3600
-
         for prn in sats_to_plot:
             if prn not in sp3_data.sats:
                 continue
@@ -174,12 +171,15 @@ class OrbitVisualizer:
             system_prefix = prn[0]
             color = color_map.get(system_prefix, 'gray')
 
+            # 为每颗卫星生成自己的时间序列
+            time_hours = np.arange(len(sat.x)) * sp3_data.interval / 3600
+
             ax.plot(time_hours, sat.clock * 1e6, color=color,
                    alpha=0.6, linewidth=1, label=f'{prn}')
 
-        ax.set_xlabel('时间 (小时)')
-        ax.set_ylabel('钟差 (μs)')
-        ax.set_title(f'GNSS 卫星钟差\n{sp3_data.start_time} ~ {sp3_data.end_time}')
+        ax.set_xlabel('Time (hours)')
+        ax.set_ylabel('Clock Offset (μs)')
+        ax.set_title(f'GNSS Satellite Clock Offset\n{sp3_data.start_time} ~ {sp3_data.end_time}')
         ax.grid(True, alpha=0.3)
 
         if len(sats_to_plot) <= 10:
@@ -196,9 +196,9 @@ class OrbitVisualizer:
 
         if save_path:
             plt.savefig(save_path, dpi=300, bbox_inches='tight')
-            print(f"图片已保存: {save_path}")
+            print(f"✅ Image saved: {save_path}")
 
-        plt.show()
+        plt.close()
 
     def _draw_earth(self, ax):
         """绘制地球 3D 球体"""

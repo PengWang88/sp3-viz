@@ -53,6 +53,7 @@ class SP3Parser:
         Returns:
             SP3File 对象
         """
+        print(f"正在解析: {filepath}")
         with open(filepath, 'r') as f:
             lines = f.readlines()
 
@@ -66,39 +67,75 @@ class SP3Parser:
 
         # 解析文件头
         i = 0
+        epoch_count = 0
         while i < len(lines):
             line = lines[i]
             rec_type = line[0]
 
+            # 跳过空行
+            if not line.strip():
+                i += 1
+                continue
+
             # 文件头记录
             if rec_type == '#':
-                sp3_data.version = line[1:2].lower()
+                # 假设是 SP3-c 格式（现代格式）
+                sp3_data.version = 'c'
 
-                # 解析起始时间 (行 #c)
-                if line.startswith('#c'):
-                    year = int(line[3:7])
-                    month = int(line[8:10])
-                    day = int(line[11:13])
-                    hour = int(line[14:16])
-                    minute = int(line[17:19])
-                    second = int(line[20:31])
-                    sp3_data.start_time = datetime(year, month, day, hour, minute, int(second))
+                # 解析起始时间 (行 #d) - SP3-c 格式
+                # 格式: #dP2023 11  1  0  0  0.00000000     289 d+D   IGS20 FIT AIUB
+                #       或 #d 2023 11  1  0  0  0.00000000
+                if line.startswith('#d'):
+                    try:
+                        # 跳过 P 或 V 标记，找到年份
+                        line_after_d = line[3:]
 
-                # 解析历元数量和采样间隔 (行 #+)
-                if line.startswith('#+'):
-                    sp3_data.sat_count = int(line[4:7])
-                    sp3_data.epoch_count = int(line[8:22])
-                    sp3_data.interval = int(line[23:38])
+                        # 提取年月日时分秒
+                        parts = line_after_d.split()
+                        if len(parts) >= 6:
+                            year = int(parts[0].lstrip('PV'))  # 去掉可能的 P/V 前缀
+                            month = int(parts[1])
+                            day = int(parts[2])
+                            hour = int(parts[3])
+                            minute = int(parts[4])
+                            second = float(parts[5])
+                            sp3_data.start_time = datetime(year, month, day, hour, minute, int(second))
+                    except (ValueError, IndexError):
+                        pass
+
+                # 解析历元数量和采样间隔 (行 ##)
+                # 格式: ## 2286 259200.00000000   300.00000000 60249 0.0000000000000
+                #       2286: 卫星数量
+                #       259200: 数据跨度时间（秒）
+                #       300: 采样间隔（秒）
+                if line.startswith('##'):
+                    parts = line.split()
+                    if len(parts) >= 4:
+                        sp3_data.sat_count = int(parts[1])
+                        data_span = float(parts[2])
+                        sp3_data.interval = int(float(parts[3]))
+                        # 计算历元数
+                        if sp3_data.interval > 0:
+                            sp3_data.epoch_count = int(data_span / sp3_data.interval) + 1
 
             # 卫星 PRN 列表
             elif rec_type == '*':
                 # 历元时间，后面跟着卫星数据
+                epoch_count += 1
                 i += 1
                 continue
 
             # 卫星位置记录
             elif rec_type == 'P':
-                prn = line[1:4].strip()
+                # SP3 格式: PG01   8390.693701 -18306.107428 -17476.870106    163.283994
+                # 分割行内容
+                parts = line.split()
+
+                if len(parts) < 5:
+                    continue
+
+                prn = parts[0][1:]  # 去掉 'P' 前缀
+
                 if prn not in sp3_data.sats:
                     sp3_data.sats[prn] = SatellitePosition(
                         prn=prn,
@@ -106,15 +143,19 @@ class SP3Parser:
                     )
 
                 # 解析位置 (km) 和钟差 (μs)
-                x = float(line[4:18]) * 1e-3  # 转换为 km
-                y = float(line[18:32]) * 1e-3
-                z = float(line[32:46]) * 1e-3
-                clock = float(line[46:60]) * 1e-6  # 转换为 μs
+                try:
+                    # 位置在 SP3 文件中单位是 km，钟差单位是 μs
+                    x = float(parts[1])
+                    y = float(parts[2])
+                    z = float(parts[3])
+                    clock = float(parts[4])
 
-                sp3_data.sats[prn].x.append(x)
-                sp3_data.sats[prn].y.append(y)
-                sp3_data.sats[prn].z.append(z)
-                sp3_data.sats[prn].clock.append(clock)
+                    sp3_data.sats[prn].x.append(x)
+                    sp3_data.sats[prn].y.append(y)
+                    sp3_data.sats[prn].z.append(z)
+                    sp3_data.sats[prn].clock.append(clock)
+                except (ValueError, IndexError):
+                    pass
 
             i += 1
 
@@ -132,6 +173,8 @@ class SP3Parser:
                 seconds=sp3_data.interval * (sp3_data.epoch_count - 1)
             )
 
+        # 更新卫星数量
+        sp3_data.sat_count = len(sp3_data.sats)
         return sp3_data
 
     def get_satellite_system(self, prn: str) -> str:
