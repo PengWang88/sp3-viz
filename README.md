@@ -11,20 +11,6 @@ SP3 (Standard Product 3) Precise Ephemeris File Parser and Visualizer
 - **Clock Offset Analysis**: Visualize satellite clock bias over time
 - **Coordinate Transformations**: Convert between ITRS (Earth-fixed) and GCRS (inertial)
 
-## Examples
-
-### Clock Offset Analysis
-
-![Clock Offset](examples/img_clock_offset.png)
-
-Clock bias for GPS satellite G01 over 72 hours, showing typical atomic clock drift pattern. The plot demonstrates:
-
-- Linear clock drift over time (typical for atomic clocks)
-- ~0.02 μs/hour drift rate
-- Small periodic variations due to relativistic effects
-
-This single-satellite view clearly shows the continuous clock characteristic used in GNSS positioning algorithms.
-
 ## Installation
 
 ### Requirements
@@ -78,6 +64,68 @@ python src/main.py data/example.sp3 --type clock
 python src/main.py data/example.sp3 --output plot.png
 ```
 
+## Examples
+
+### Example 1: GPS 3D Orbits (ITRS)
+
+![GPS 3D Orbits ITRS](examples/img_gps_3d_itrs.png)
+
+Shows 10 GPS satellites (G01-G10) in Earth-Centered, Earth-Fixed (ITRS) coordinates. Each satellite has a unique color, and orbits follow the constellation's characteristic ~55° inclination. This demonstrates the structured GPS constellation design.
+
+### Example 2: BeiDou Mixed Constellation
+
+![BeiDou Mixed Constellation](examples/img_beidou_mixed.png)
+
+Demonstrates BeiDou's unique mixed constellation design:
+- **GEO satellites** (C01): Nearly stationary over the equator
+- **IGSO satellites** (C06): Figure-8 ground track pattern
+- **MEO satellites** (C11-C13): Similar to GPS medium Earth orbits
+
+This hybrid design provides excellent coverage over China and Asia-Pacific region.
+
+### Example 3: Multi-GNSS Ground Tracks
+
+![Multi-GNSS Ground Tracks](examples/img_multi_gnss_ground_track.png)
+
+Ground track scatter plots showing satellite position over longitude/latitude for multiple GNSS systems:
+- **GPS (G01, G02)**: Typical ~55° inclination MEO orbits
+- **GLONASS (R01)**: ~65° inclination MEO orbits
+- **Galileo (E02)**: ~56° inclination MEO orbits
+- **BeiDou (C06)**: IGSO figure-8 pattern
+
+Each point represents a 5-minute epoch, revealing global coverage patterns of different constellations.
+
+### Example 4: Multi-GNSS Clock Offsets
+
+![Multi-GNSS Clock Offsets](examples/img_multi_gnss_clock.png)
+
+Clock bias comparison across different GNSS systems over 72 hours:
+- **GPS satellites (G01, G02)**: ~160 μs baseline with smooth, linear drift (~0.02 μs/hour)
+- **GLONASS (R01)**: Higher baseline (~200 μs) with different drift pattern due to cesium clocks
+- **Galileo (E02)**: ~140 μs baseline, similar to GPS characteristics
+- **BeiDou (C06)**: ~80 μs baseline with linear drift, different clock technology
+
+This demonstrates how each GNSS system has unique clock characteristics affecting positioning accuracy.
+
+### Example 5: GPS Orbits in GCRS (Inertial)
+
+![GPS Orbits GCRS](examples/img_gps_gcrs.png)
+
+Same GPS satellites plotted in Geocentric Celestial Reference System (GCRS), which is fixed in space. In this inertial frame:
+
+- **Earth appears to rotate** (westward) opposite to its actual rotation
+- **Satellite orbits appear more regular** as smooth ellipses/circles
+- **Orbital mechanics analysis** is simplified in inertial frame
+
+Key differences from ITRS:
+- ITRS: Earth-fixed, satellites appear to spiral
+- GCRS: Space-fixed, orbits follow classical Keplerian motion
+
+This view is essential for:
+- Orbit propagation and prediction
+- Collision avoidance analysis
+- Space situational awareness
+
 ## Project Structure
 
 ```
@@ -88,6 +136,7 @@ sp3-viz/
 │   ├── visualizer.py          # Visualization module
 │   ├── coordinate_converter.py # ITRS ↔ GCRS transformations
 │   └── main.py               # CLI entry point
+├── examples/                 # Example scripts and plots
 ├── tests/                    # Test files
 ├── data/                     # Sample SP3 files
 ├── docs/                     # Documentation
@@ -122,52 +171,13 @@ sp3-viz/
 
 ## Supported GNSS Systems
 
-| System | PRN Prefix | Satellites |
-|--------|------------|------------|
-| GPS    | G01-G32    | 32         |
-| GLONASS | R01-R32    | 24         |
-| BeiDou  | C01-C46    | 46         |
-| Galileo | E01-E36    | 36         |
-| QZSS    | J01-J07    | 7          |
-
-## Examples
-
-### Example 1: Parse and Visualize
-
-```python
-import sys
-sys.path.insert(0, 'src')
-
-from sp3_parser import SP3Parser
-from visualizer import OrbitVisualizer
-
-# Parse SP3 file
-parser = SP3Parser()
-sp3_data = parser.parse('data/example.sp3')
-
-# Create visualizer
-viz = OrbitVisualizer()
-
-# Show summary
-viz.print_summary(sp3_data)
-
-# Plot 3D orbits
-viz.plot_orbit_3d(sp3_data, prns=['G01', 'G02', 'G03'])
-```
-
-### Example 2: Coordinate Transformation
-
-```python
-from src.coordinate_converter import itrs_to_gcrs
-from datetime import datetime
-
-# ITRS coordinates (from SP3 file)
-x_itrs, y_itrs, z_itrs = 8390.694, -18306.107, -17476.870
-time_utc = datetime(2023, 11, 1, 0, 0, 0)
-
-# Convert to GCRS (inertial)
-x_gcrs, y_gcrs, z_gcrs = itrs_to_gcrs(x_itrs, y_itrs, z_itrs, time_utc)
-```
+| System | PRN Prefix | Satellites | Orbit Type |
+|--------|------------|------------|-------------|
+| GPS    | G01-G32    | 32         | MEO |
+| GLONASS | R01-R32    | 24         | MEO |
+| BeiDou  | C01-C46    | 46         | GEO/IGSO/MEO |
+| Galileo | E01-E36    | 36         | MEO |
+| QZSS    | J01-J07    | 7          | IGSO/GEO |
 
 ## Data Sources
 

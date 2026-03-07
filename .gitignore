@@ -35,7 +35,8 @@ data/*.sp3.*
 
 # Generated plots (keep example images)
 *.png
-!examples/img_clock_offset.png
+!examples/img_*.png
+!example*.png
 
 # Logs
 *.log
