@@ -13,16 +13,17 @@ SP3 (Standard Product 3) Precise Ephemeris File Parser and Visualizer
 
 ## Examples
 
-### Clock Offset Comparison
+### Clock Offset Analysis
 
 ![Clock Offset](examples/img_clock_offset.png)
 
-Clock bias comparison across different GNSS systems (GPS, GLONASS, Galileo, BeiDou). Each satellite has unique clock characteristics, showing typical atomic clock drift over 72 hours. The plot demonstrates:
+Clock bias for GPS satellite G01 over 72 hours, showing typical atomic clock drift pattern. The plot demonstrates:
 
-- GPS satellites (G01, G02): ~160 μs baseline with smooth drift
-- GLONASS (R01): Higher baseline with different drift pattern
-- Galileo (E02): Similar to GPS characteristics
-- BeiDou (C06): ~80 μs baseline with linear drift
+- Linear clock drift over time (typical for atomic clocks)
+- ~0.02 μs/hour drift rate
+- Small periodic variations due to relativistic effects
+
+This single-satellite view clearly shows the continuous clock characteristic used in GNSS positioning algorithms.
 
 ## Installation
 
