@@ -1,220 +1,220 @@
 # SP3-Viz
 
-SP3 (Standard Product 3) Precise Ephemeris File Parser and Visualizer
+SP3（Standard Product 3）精密星历文件解析器与可视化工具
 
-## Features
+## 功能特性
 
-- **Parse SP3 Files**: Support SP3-a/b/c formats
-- **Multi-GNSS Support**: GPS, GLONASS, BeiDou, Galileo, QZSS
-- **3D Orbit Visualization**: Plot satellite trajectories in ECEF coordinates
-- **Ground Tracks**: Display longitude/latitude trajectories
-- **Clock Offset Analysis**: Visualize satellite clock bias over time
-- **Coordinate Transformations**: Convert between ITRS (Earth-fixed) and GCRS (inertial)
+- **解析 SP3 文件**：支持 SP3-a/b/c 格式
+- **多 GNSS 系统支持**：GPS、GLONASS、北斗、Galileo、QZSS
+- **3D 轨迹可视化**：在 ECEF 坐标系下绘制卫星轨迹
+- **地面轨迹绘制**：显示经纬度轨迹
+- **钟差分析**：可视化卫星钟偏随时间的变化
+- **坐标转换**：在 ITRS（地固）和 GCRS（惯性）坐标系之间转换
 
-## Installation
+## 安装
 
-### Requirements
+### 依赖项
 
 - Python 3.8+
 - NumPy >= 1.24.0
 - Matplotlib >= 3.7.0
-- Astropy >= 5.0 (for coordinate transformations)
+- Astropy >= 5.0（用于坐标转换）
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Quick Start
+## 快速开始
 
-### Basic Usage
+### 基本用法
 
 ```python
 from sp3_parser import SP3Parser
 from visualizer import OrbitVisualizer
 
-# Parse SP3 file
+# 解析 SP3 文件
 parser = SP3Parser()
 sp3_data = parser.parse('path/to/file.sp3')
 
-# Visualize
+# 可视化
 viz = OrbitVisualizer()
 viz.print_summary(sp3_data)
 viz.plot_orbit_3d(sp3_data, prns=['G01', 'G02'])
 ```
 
-### Command Line Interface
+### 命令行界面
 
 ```bash
-# Parse and visualize
+# 解析并可视化
 python src/main.py data/example.sp3
 
-# Plot specific satellites
+# 绘制指定卫星
 python src/main.py data/example.sp3 --prns G01 G02 G03
 
-# Plot only BeiDou satellites
+# 只绘制北斗卫星
 python src/main.py data/example.sp3 --system BeiDou
 
-# Plot ground tracks
+# 绘制地面轨迹
 python src/main.py data/example.sp3 --type track
 
-# Plot clock offsets
+# 绘制钟差
 python src/main.py data/example.sp3 --type clock
 
-# Save to file
+# 保存到文件
 python src/main.py data/example.sp3 --output plot.png
 ```
 
-## Examples
+## 示例
 
-### Example 1: GPS 3D Orbits (ITRS)
+### 示例 1：GPS 3D 轨迹（ITRS）
 
-![GPS 3D Orbits ITRS](examples/img_gps_3d_itrs.png)
+![GPS 3D 轨迹 ITRS](examples/img_gps_3d_itrs.png)
 
-Shows 10 GPS satellites (G01-G10) in Earth-Centered, Earth-Fixed (ITRS) coordinates. Each satellite has a unique color, and orbits follow the constellation's characteristic ~55° inclination. This demonstrates the structured GPS constellation design.
+显示 10 颗 GPS 卫星（G01-G10）在地心地固坐标系（ITRS）中的轨迹。每颗卫星有独特的颜色，轨道遵循星座的典型 ~55° 倾角。这展示了 GPS 星座的结构化设计。
 
-### Example 2: BeiDou Mixed Constellation
+### 示例 2：北斗混合星座
 
-![BeiDou Mixed Constellation](examples/img_beidou_mixed.png)
+![北斗混合星座](examples/img_beidou_mixed.png)
 
-Demonstrates BeiDou's unique mixed constellation design:
-- **GEO satellites** (C01): Nearly stationary over the equator
-- **IGSO satellites** (C06): Figure-8 ground track pattern
-- **MEO satellites** (C11-C13): Similar to GPS medium Earth orbits
+展示北斗独特的混合星座设计：
+- **GEO 卫星**（C01）：几乎静止在赤道上空
+- **IGSO 卫星**（C06）：8 字形地面轨迹
+- **MEO 卫星**（C11+）：类似 GPS 的中圆轨道
 
-This hybrid design provides excellent coverage over China and Asia-Pacific region.
+这种混合设计为中国和亚太地区提供了优异的覆盖。
 
-### Example 3: Multi-GNSS Ground Tracks
+### 示例 3：多 GNSS 地面轨迹
 
-![Multi-GNSS Ground Tracks](examples/img_multi_gnss_ground_track.png)
+![多 GNSS 地面轨迹](examples/img_multi_gnss_ground_track.png)
 
-Ground track scatter plots showing satellite position over longitude/latitude for multiple GNSS systems:
-- **GPS (G01, G02)**: Typical ~55° inclination MEO orbits
-- **GLONASS (R01)**: ~65° inclination MEO orbits
-- **Galileo (E02)**: ~56° inclination MEO orbits
-- **BeiDou (C06)**: IGSO figure-8 pattern
+显示多个 GNSS 系统的卫星在经纬度上的位置：
+- **GPS（G01、G02）**：典型的 ~55° 倾角 MEO 轨道
+- **GLONASS（R01）**：~65° 倾角 MEO 轨道
+- **Galileo（E02）**：~56° 倾角 MEO 轨道
+- **北斗（C06）**：IGSO 8 字形模式
 
-Each point represents a 5-minute epoch, revealing global coverage patterns of different constellations.
+每个点代表一个 5 分钟的历元，揭示了不同星座的全球覆盖模式。
 
-### Example 4: Multi-GNSS Clock Offsets
+### 示例 4：多 GNSS 钟差对比
 
-![Multi-GNSS Clock Offsets](examples/img_multi_gnss_clock.png)
+![多 GNSS 钟差](examples/img_multi_gnss_clock.png)
 
-Clock bias comparison across different GNSS systems over 72 hours:
-- **GPS satellites (G01, G02)**: ~160 μs baseline with smooth, linear drift (~0.02 μs/hour)
-- **GLONASS (R01)**: Higher baseline (~200 μs) with different drift pattern due to cesium clocks
-- **Galileo (E02)**: ~140 μs baseline, similar to GPS characteristics
-- **BeiDou (C06)**: ~80 μs baseline with linear drift, different clock technology
+跨不同 GNSS 系统的钟偏对比，持续 72 小时：
+- **GPS 卫星（G01、G02）**：~160 μs 基准，平滑漂移，漂移率约 0.02 μs/小时
+- **GLONASS（R01）**：~200 μs 基准，不同的漂移模式，铯钟特性
+- **Galileo（E02）**：~140 μs 基准，与 GPS 特性相似，铷钟技术
+- **北斗（C06）**：~80 μs 基准，线性漂移，不同的时钟技术
 
-This demonstrates how each GNSS system has unique clock characteristics affecting positioning accuracy.
+这展示了每个 GNSS 系统独特的时钟特性，影响定位精度。
 
-### Example 5: GPS Orbits in GCRS (Inertial)
+### 示例 5：GPS 轨迹在 GCRS（惯性系）
 
-![GPS Orbits GCRS](examples/img_gps_gcrs.png)
+![GPS 轨迹 GCRS](examples/img_gps_gcrs.png)
 
-Same GPS satellites plotted in Geocentric Celestial Reference System (GCRS), which is fixed in space. In this inertial frame:
+相同的 GPS 卫星绘制在地心天球参考系（GCRS）中，该坐标系固定在太空中。在这个惯性系中：
 
-- **Earth appears to rotate** (westward) opposite to its actual rotation
-- **Satellite orbits appear more regular** as smooth ellipses/circles
-- **Orbital mechanics analysis** is simplified in inertial frame
+- **地球看起来在旋转**（向西）与其实际旋转相反
+- **卫星轨道看起来更规则**，呈现为平滑的椭圆/圆形
+- **轨道力学分析** 在惯性系中简化
 
-Key differences from ITRS:
-- ITRS: Earth-fixed, satellites appear to spiral
-- GCRS: Space-fixed, orbits follow classical Keplerian motion
+与 ITRS 的主要区别：
+- ITRS：地固坐标系，卫星呈螺旋形
+- GCRS：惯性坐标系，轨道遵循经典开普勒运动
 
-This view is essential for:
-- Orbit propagation and prediction
-- Collision avoidance analysis
-- Space situational awareness
+这种视图对于以下应用至关重要：
+- 轨道传播和预测
+- 碰撞规避分析
+- 空间态势感知
 
-## Project Structure
+## 项目结构
 
 ```
 sp3-viz/
 ├── src/
-│   ├── __init__.py           # Package initialization
-│   ├── sp3_parser.py         # SP3 file parser
-│   ├── visualizer.py          # Visualization module
-│   ├── coordinate_converter.py # ITRS ↔ GCRS transformations
-│   └── main.py               # CLI entry point
-├── examples/                 # Example scripts and plots
-├── tests/                    # Test files
-├── data/                     # Sample SP3 files
-├── docs/                     # Documentation
-├── requirements.txt           # Python dependencies
-├── README.md                 # This file
-└── LICENSE                   # MIT License
+│   ├── __init__.py           # 包初始化
+│   ├── sp3_parser.py         # SP3 文件解析器
+│   ├── visualizer.py          # 可视化模块
+│   ├── coordinate_converter.py # ITRS ↔ GCRS 坐标转换
+│   └── main.py               # CLI 入口点
+├── examples/                 # 示例脚本和图表
+├── tests/                    # 测试文件
+├── data/                     # 示例 SP3 文件
+├── docs/                     # 文档
+├── requirements.txt           # Python 依赖
+├── README.md                 # 本文件
+└── LICENSE                   # MIT 许可证
 ```
 
-## Coordinate Systems
+## 坐标系
 
-### ITRS (Earth-Centered, Earth-Fixed)
+### ITRS（地心地固坐标系）
 
-- Reference frame: IGS14 (IGS realization of ITRF2014)
-- Fixed to Earth's crust
-- Rotates with Earth
-- Units: kilometers
-- Suitable for: positioning, mapping, ground-based applications
+- 参考系：IGS14（IGS 对 ITRF2014 的实现）
+- 固定于地球地壳
+- 随地球旋转
+- 单位：千米
+- 适用于：定位、制图、基于地面的应用
 
-### GCRS (Geocentric Celestial Reference System)
+### GCRS（地心天球参考系）
 
-- Reference frame: J2000
-- Fixed in space (inertial)
-- Does not rotate with Earth
-- Units: kilometers
-- Suitable for: orbital mechanics, propagation, navigation
+- 参考系：J2000
+- 固定在太空中（惯性）
+- 不随地球旋转
+- 单位：千米
+- 适用于：轨道力学、传播、导航
 
-## Supported SP3 Formats
+## 支持的 SP3 格式
 
-- **SP3-a**: ASCII format with positions only
-- **SP3-b**: Enhanced with velocities
-- **SP3-c**: Modern format with accuracy estimates
+- **SP3-a**：仅包含位置的 ASCII 格式
+- **SP3-b**：增强格式，包含速度
+- **SP3-c**：现代格式，包含精度估计
 
-## Supported GNSS Systems
+## 支持的 GNSS 系统
 
-| System | PRN Prefix | Satellites | Orbit Type |
-|--------|------------|------------|-------------|
-| GPS    | G01-G32    | 32         | MEO |
-| GLONASS | R01-R32    | 24         | MEO |
-| BeiDou  | C01-C46    | 46         | GEO/IGSO/MEO |
-| Galileo | E01-E36    | 36         | MEO |
-| QZSS    | J01-J07    | 7          | IGSO/GEO |
+| 系统 | PRN 前缀 | 卫星数 | 轨道类型 |
+|--------|------------|--------|------------|
+| GPS    | G01-G32    | 32     | MEO |
+| GLONASS | R01-R32    | 24     | MEO |
+| 北斗    | C01-C46    | 46     | GEO/IGSO/MEO |
+| Galileo | E01-E36    | 36     | MEO |
+| QZSS    | J01-J07    | 7      | IGSO/GEO |
 
-## Data Sources
+## 数据来源
 
-Download SP3 files from:
+从以下机构下载 SP3 文件：
 
-- **IGS**: https://igs.org/
-- **CODE**: http://www.aiub.unibe.ch/
-- **GFZ**: https://www.gfz-potsdam.de/
-- **MGEX**: Multi-GNSS Experiment products
+- **IGS**：https://igs.org/
+- **CODE**：http://www.aiub.unibe.ch/
+- **GFZ**：https://www.gfz-potsdam.de/
+- **MGEX**：多 GNSS 实验产品
 
-## Citation
+## 引用
 
-If you use this software in your research, please cite:
+如果您在研究中使用本软件，请引用：
 
 ```bibtex
 @software{sp3-viz,
-  title={SP3-Viz: SP3 Precise Ephemeris Parser and Visualizer},
-  author={Wang, Peng},
+  title={SP3-Viz: SP3 精密星历解析器与可视化工具},
+  author={王鹏},
   year={2025},
   url={https://github.com/PengWang88/sp3-viz}
 }
 ```
 
-## License
+## 许可证
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+本项目采用 MIT 许可证 - 详情参见 [LICENSE](LICENSE) 文件。
 
-## Contributing
+## 贡献
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+欢迎贡献！请随时提交 Pull Request。
 
-## Author
+## 作者
 
-**Peng Wang** - [GitHub](https://github.com/PengWang88)
+**王鹏** - [GitHub](https://github.com/PengWang88)
 
-## Acknowledgments
+## 致谢
 
-- IGS (International GNSS Service) for SP3 format specification
-- CODE (Center for Orbit Determination in Europe) for MGEX products
-- Astropy team for coordinate transformation libraries
+- IGS（国际 GNSS 服务）提供的 SP3 格式规范
+- CODE（欧洲定轨中心）提供的 MGEX 产品
+- Astropy 团队提供的坐标转换库
